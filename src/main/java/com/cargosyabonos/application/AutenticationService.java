@@ -49,23 +49,24 @@ public class AutenticationService implements GenerarTokenDeAutenticacionUseCase 
 
 			if (!usuarioBD.getContrasenia().equals(UtilidadesAdapter.sha256(usuario, passwd))) {
 
+				int intentos = usuarioBD.getIntentos() + 1;
+				usuarioBD.setIntentos(intentos);
+				if (intentos >= intentosInicioSesion) {
+					usuarioBD.setEstatus("2");
+				}
+				usPort.actualizarUsuario(usuarioBD);
 				throw new ApiException(500, "Usuario y/o Contraseña incorrectos");
 
 			} else {
 
 				log.info(usuarioBD.getNombre());
 
-				int intentos = usuarioBD.getIntentos() + 1;
-				usuarioBD.setIntentos(intentos);
-				if (intentosInicioSesion == intentos) {
-					usuarioBD.setEstatus("2");
-					usPort.actualizarUsuario(usuarioBD);
-				}
-				if (usuarioBD.getEstatus().equals("2")) {
-					throw new ApiException(500, "El usuario esta inactivo por intentos fallidos");
-				}
 				if (usuarioBD.getEstatus().equals("2")) {
 					throw new ApiException(500, "El usuario esta inactivo, contacte al Administrador");
+				}
+				if (usuarioBD.getIntentos() != 0) {
+					usuarioBD.setIntentos(0);
+					usPort.actualizarUsuario(usuarioBD);
 				}
 
 				token = genTokenAutPort.generarTokenDeAutenticacion(usuario);

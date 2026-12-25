@@ -1,11 +1,12 @@
 package com.cargosyabonos.adapter.rest;
 
-import java.sql.Date;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,15 +46,15 @@ public class CitasController {
 	}
 	
 	@GetMapping("citas-por-semana/{fecha}")
-	public List<CitaEntity> obtenerCitasPorSemana(@PathVariable("fecha") Date fecha) {
+	public List<CitaEntity> obtenerCitasPorSemana(@PathVariable("fecha") @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha) {
 		System.out.println("fecha:"+fecha);
-		return citaUseCase.obtenerCitasSemana(fecha);
+		return citaUseCase.obtenerCitasSemana(new java.sql.Date(fecha.getTime()));
 	}
 	
 	@GetMapping("citas-por-semana/por-sociedad/{fecha}/{idSociedad}")
-	public List<CitaEntity> obtenerCitasPorSemanaDeSociedad(@PathVariable("fecha") Date fecha,@PathVariable("idSociedad") int idSociedad) {
+	public List<CitaEntity> obtenerCitasPorSemanaDeSociedad(@PathVariable("fecha") @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha,@PathVariable("idSociedad") int idSociedad) {
 		System.out.println("fecha:"+fecha);
-		return citaUseCase.obtenerCitasSemanaDeSociedad(fecha, idSociedad);
+		return citaUseCase.obtenerCitasSemanaDeSociedad(new java.sql.Date(fecha.getTime()), idSociedad);
 	}
 	
 	@GetMapping("numero")
